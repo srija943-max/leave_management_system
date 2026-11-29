@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Substitute requests')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Substitute requests</h1>
+    <p class="lede">Colleagues on leave who asked you to take one of their classes.</p>
+    <div class="table-wrap">
+        <div class="empty" th:if="${#lists.isEmpty(items)}">No colleague has asked you to cover a class.</div>
+        <table class="data" th:unless="${#lists.isEmpty(items)}">
+            <thead><tr><th>Date</th><th>Period</th><th>Class</th><th>Asked by</th><th>Status</th><th>Your answer</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${items}">
+                <td th:text="${#temporals.format(a.date, 'EEE, dd MMM yyyy')}"></td>
+                <td th:text="${a.slot.periodNo}"></td>
+                <td>
+                    <span th:text="${a.slot.subject}"></span>
+                    <span class="sub" th:text="|${a.slot.className}${a.slot.room != null ? ', room ' + a.slot.room : ''}|"></span>
+                </td>
+                <td>
+                    <span th:text="${a.leave.applicant.name}"></span>
+                    <span class="sub" th:text="${a.leave.leaveType.label}"></span>
+                </td>
+                <td>
+                    <span th:replace="~{fragments/layout :: badge(${a.status.name()})}"></span>
+                    <span class="sub" th:if="${a.note != null}" th:text="${a.note}"></span>
+                </td>
+                <td>
+                    <th:block th:if="${a.status.name() == 'REQUESTED'}">
+                        <form class="inline" method="post" th:action="@{|/faculty/requests/${a.id}/accept|}">
+                            <button class="btn small good" type="submit">Accept</button>
+                        </form>
+                        <form class="inline" method="post" th:action="@{|/faculty/requests/${a.id}/decline|}" style="margin-top:.4rem">
+                            <input type="text" name="note" placeholder="Reason (optional)" maxlength="300" aria-label="Reason for declining">
+                            <button class="btn small bad" type="submit">Decline</button>
+                        </form>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

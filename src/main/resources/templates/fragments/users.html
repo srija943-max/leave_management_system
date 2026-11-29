@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="table(title, list)">
+    <h2 th:text="|${title} (${#lists.size(list)})|"></h2>
+    <div class="table-wrap">
+        <div class="empty" th:if="${#lists.isEmpty(list)}">None yet.</div>
+        <table class="data" th:unless="${#lists.isEmpty(list)}">
+            <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>ID</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${list}">
+                <td th:text="${u.name}"></td>
+                <td th:text="${u.email}"></td>
+                <td th:text="${u.department}"></td>
+                <td th:text="${u.idNumber}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

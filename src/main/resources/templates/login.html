@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div class="login-page">
+    <section class="login-side">
+        <div>
+            <h1>Leave requests and class cover, in one place.</h1>
+            <p>Students and faculty apply for leave. Faculty hand their classes to free colleagues.
+               The office reviews everything before it is approved.</p>
+        </div>
+        <p class="sub" style="color:#cfe0e5">Leave Desk</p>
+    </section>
+    <main class="login-main">
+        <div class="panel">
+            <h2 style="margin-top:0">Sign in</h2>
+            <p class="flash err" th:if="${error}" th:text="${error}"></p>
+            <form class="stack" method="post" th:action="@{/login}">
+                <label>Email
+                    <input type="email" name="email" th:value="${email}" required autofocus autocomplete="username">
+                </label>
+                <label>Password
+                    <input type="password" name="password" required autocomplete="current-password">
+                </label>
+                <button class="btn" type="submit">Sign in</button>
+            </form>
+            <div class="demo">
+                Demo accounts:<br>
+                Admin <code>admin@college.edu</code> / <code>admin123</code><br>
+                Faculty <code>ravi@college.edu</code> / <code>faculty123</code><br>
+                Student <code>kiran@college.edu</code> / <code>student123</code>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

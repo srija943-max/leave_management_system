@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Waiting for your review</h1>
+    <p class="lede">For faculty leave, check that their classes are covered before you approve.</p>
+    <div class="figures">
+        <div><a th:href="@{/admin/leaves(status='PENDING')}"><b th:text="${pending}">0</b><span>Pending</span></a></div>
+        <div><a th:href="@{/admin/leaves(status='APPROVED')}"><b th:text="${approved}">0</b><span>Approved</span></a></div>
+        <div><a th:href="@{/admin/leaves(status='REJECTED')}"><b th:text="${rejected}">0</b><span>Rejected</span></a></div>
+        <div><a th:href="@{/admin/users}"><b th:text="${faculty}">0</b><span>Faculty</span></a></div>
+        <div><a th:href="@{/admin/users}"><b th:text="${students}">0</b><span>Students</span></a></div>
+    </div>
+    <div th:replace="~{fragments/admin-leaves :: table(${leaves}, ${progress})}"></div>
+</main>
+</body>
+</html>

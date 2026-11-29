@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Leave Desk'">Leave Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:fragment="nav" class="topbar" th:if="${me != null}"
+        th:classappend="${'role-' + #strings.toLowerCase(me.role.name())}">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">Leave Desk</a>
+        <nav>
+            <th:block th:if="${me.role.name() == 'ADMIN'}">
+                <a th:href="@{/admin/dashboard}">Dashboard</a>
+                <a th:href="@{/admin/leaves}">Leave requests</a>
+                <a th:href="@{/admin/adjustments}">Class adjustments</a>
+                <a th:href="@{/admin/timetable}">Timetables</a>
+                <a th:href="@{/admin/users}">Users</a>
+            </th:block>
+            <th:block th:if="${me.role.name() == 'FACULTY'}">
+                <a th:href="@{/faculty/dashboard}">My leaves</a>
+                <a th:href="@{/faculty/apply}">Apply for leave</a>
+                <a th:href="@{/faculty/timetable}">My timetable</a>
+                <a th:href="@{/faculty/requests}">Substitute requests</a>
+            </th:block>
+            <th:block th:if="${me.role.name() == 'STUDENT'}">
+                <a th:href="@{/student/dashboard}">My leaves</a>
+                <a th:href="@{/student/apply}">Apply for leave</a>
+            </th:block>
+        </nav>
+        <div class="who">
+            <a th:href="@{/account}" th:text="${me.name}">Name</a>
+            <span class="role-tag" th:text="${#strings.capitalize(#strings.toLowerCase(me.role.name()))}">Role</span>
+            <a th:href="@{/logout}">Log out</a>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <p class="flash ok" th:if="${success}" th:text="${success}"></p>
+    <p class="flash err" th:if="${error}" th:text="${error}"></p>
+</div>
+
+<span th:fragment="badge(s)" class="badge"
+      th:classappend="${'b-' + #strings.toLowerCase(s)}"
+      th:text="${#strings.capitalize(#strings.toLowerCase(s))}">Status</span>
+
+</body>
+</html>

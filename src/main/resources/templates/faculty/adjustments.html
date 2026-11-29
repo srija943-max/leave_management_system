@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Arrange classes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Arrange your classes</h1>
+    <p class="lede">
+        <span th:text="${leave.leaveType.label}"></span>,
+        <span th:text="${#temporals.format(leave.fromDate, 'dd MMM yyyy')}"></span>
+        <th:block th:if="${leave.days > 1}"> to <span th:text="${#temporals.format(leave.toDate, 'dd MMM yyyy')}"></span></th:block>.
+        Leave status: <span th:replace="~{fragments/layout :: badge(${leave.status.name()})}"></span>
+    </p>
+    <p class="lede">The list only offers colleagues who have no class of their own in that period,
+        are not on leave that day, and are not already covering another class then.</p>
+
+    <div class="table-wrap">
+        <div class="empty" th:if="${#lists.isEmpty(classes)}">
+            You have no classes on these dates, so nothing needs to be arranged.
+        </div>
+        <table class="data" th:unless="${#lists.isEmpty(classes)}">
+            <thead>
+            <tr><th>Date</th><th>Period</th><th>Class</th><th>Substitute</th><th>Ask a colleague</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${classes}" th:with="a=${c.adjustment}">
+                <td th:text="${#temporals.format(c.date, 'EEE, dd MMM')}"></td>
+                <td th:text="${c.slot.periodNo}"></td>
+                <td>
+                    <span th:text="${c.slot.subject}"></span>
+                    <span class="sub" th:text="|${c.slot.className}${c.slot.room != null ? ', room ' + c.slot.room : ''}|"></span>
+                </td>
+                <td>
+                    <span th:if="${a == null}" class="badge b-none">Not arranged</span>
+                    <th:block th:if="${a != null}">
+                        <span th:replace="~{fragments/layout :: badge(${a.status.name()})}"></span>
+                        <span class="sub" th:text="${a.substitute.name}"></span>
+                        <span class="sub" th:if="${a.note != null}" th:text="'Note: ' + ${a.note}"></span>
+                    </th:block>
+                </td>
+                <td>
+                    <th:block th:if="${editable and (a == null or a.status.name() != 'ACCEPTED')}">
+                        <form class="inline" method="post" th:action="@{|/faculty/leaves/${leave.id}/adjustments|}"
+                              th:unless="${#lists.isEmpty(c.availableFaculty)}">
+                            <input type="hidden" name="slotId" th:value="${c.slot.id}">
+                            <input type="hidden" name="date" th:value="${c.date}">
+                            <select name="substituteId" required th:attr="aria-label=|Substitute for period ${c.slot.periodNo}|">
+                                <option value="">Choose faculty</option>
+                                <option th:each="f : ${c.availableFaculty}" th:value="${f.id}" th:text="${f.name}"></option>
+                            </select>
+                            <button class="btn small" type="submit"
+                                    th:text="${a == null} ? 'Send request' : 'Ask someone else'">Send request</button>
+                        </form>
+                        <span class="sub" th:if="${#lists.isEmpty(c.availableFaculty)}">No one is free in this period.</span>
+                    </th:block>
+                    <span class="sub" th:if="${a != null and a.status.name() == 'ACCEPTED'}">Covered</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p style="margin-top:1.25rem"><a th:href="@{/faculty/dashboard}">Back to my leaves</a></p>
+</main>
+</body>
+</html>

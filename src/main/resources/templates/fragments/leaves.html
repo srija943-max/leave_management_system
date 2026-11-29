@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- A user's own leave requests. base = "/student" or "/faculty"; progress = classes covered (faculty only) -->
+<div th:fragment="mine(leaves, base, progress)" class="table-wrap">
+    <div class="empty" th:if="${#lists.isEmpty(leaves)}">
+        You have no leave requests yet. <a th:href="@{|${base}/apply|}">Apply for leave</a>
+    </div>
+    <table class="data" th:unless="${#lists.isEmpty(leaves)}">
+        <thead>
+        <tr>
+            <th>Type</th><th>Dates</th><th>Days</th><th>Reason</th>
+            <th th:if="${progress != null}">Classes covered</th>
+            <th>Status</th><th>Admin remark</th><th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${leaves}">
+            <td th:text="${l.leaveType.label}"></td>
+            <td>
+                <span th:text="${#temporals.format(l.fromDate, 'dd MMM yyyy')}"></span>
+                <span class="sub" th:if="${l.days > 1}" th:text="'to ' + ${#temporals.format(l.toDate, 'dd MMM yyyy')}"></span>
+            </td>
+            <td th:text="${l.days}"></td>
+            <td th:text="${l.reason}"></td>
+            <td th:if="${progress != null}">
+                <th:block th:if="${progress.containsKey(l.id)}">
+                    <span th:if="${progress.get(l.id)[1] == 0}" class="sub">No classes on these dates</span>
+                    <th:block th:if="${progress.get(l.id)[1] > 0}">
+                        <span th:text="${progress.get(l.id)[0]} + ' of ' + ${progress.get(l.id)[1]}"></span>
+                        <a class="sub" th:href="@{|/faculty/leaves/${l.id}/adjustments|}">Arrange classes</a>
+                    </th:block>
+                </th:block>
+                <span th:unless="${progress.containsKey(l.id)}" class="sub">&ndash;</span>
+            </td>
+            <td><span th:replace="~{fragments/layout :: badge(${l.status.name()})}"></span></td>
+            <td th:text="${l.adminRemark != null ? l.adminRemark : ''}"></td>
+            <td>
+                <form th:if="${l.status.name() == 'PENDING'}" method="post"
+                      th:action="@{|${base}/leaves/${l.id}/cancel|}"
+                      onsubmit="return confirm('Cancel this leave request?');">
+                    <button class="btn small bad" type="submit">Cancel</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

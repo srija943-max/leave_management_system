@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="table(leaves, progress)" class="table-wrap">
+    <div class="empty" th:if="${#lists.isEmpty(leaves)}">No leave requests match.</div>
+    <table class="data" th:unless="${#lists.isEmpty(leaves)}">
+        <thead>
+        <tr><th>Applicant</th><th>Type</th><th>Dates</th><th>Days</th><th>Applied</th><th>Classes covered</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${leaves}">
+            <td>
+                <span th:text="${l.applicant.name}"></span>
+                <span class="sub" th:text="|${#strings.capitalize(#strings.toLowerCase(l.applicant.role.name()))}${l.applicant.idNumber != null ? ', ' + l.applicant.idNumber : ''}|"></span>
+            </td>
+            <td th:text="${l.leaveType.label}"></td>
+            <td>
+                <span th:text="${#temporals.format(l.fromDate, 'dd MMM yyyy')}"></span>
+                <span class="sub" th:if="${l.days > 1}" th:text="'to ' + ${#temporals.format(l.toDate, 'dd MMM yyyy')}"></span>
+            </td>
+            <td th:text="${l.days}"></td>
+            <td th:text="${#temporals.format(l.appliedOn, 'dd MMM, HH:mm')}"></td>
+            <td>
+                <th:block th:if="${progress.containsKey(l.id)}">
+                    <span th:if="${progress.get(l.id)[1] == 0}" class="sub">No classes</span>
+                    <span th:if="${progress.get(l.id)[1] > 0}"
+                          th:text="${progress.get(l.id)[0]} + ' of ' + ${progress.get(l.id)[1]}"></span>
+                </th:block>
+                <span th:unless="${progress.containsKey(l.id)}" class="sub">Student</span>
+            </td>
+            <td><span th:replace="~{fragments/layout :: badge(${l.status.name()})}"></span></td>
+            <td><a class="btn small quiet" th:href="@{|/admin/leaves/${l.id}|}"
+                   th:text="${l.status.name() == 'PENDING'} ? 'Review' : 'View'">Review</a></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

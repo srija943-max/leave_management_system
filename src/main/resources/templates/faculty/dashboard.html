@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My leaves')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div>
+            <h1>My leaves</h1>
+            <p class="lede" style="margin:0">Classes covered shows how many of your missed classes a colleague has accepted.</p>
+        </div>
+        <a class="btn" th:href="@{/faculty/apply}">Apply for leave</a>
+    </div>
+    <div class="figures">
+        <div><a th:href="@{/faculty/requests}"><b th:text="${requests}">0</b><span>Colleagues asking you to cover</span></a></div>
+        <div><b th:text="${pending}">0</b><span>My leaves waiting for review</span></div>
+        <div><b th:text="${approved}">0</b><span>Approved</span></div>
+        <div><a th:href="@{/faculty/timetable}"><b th:text="${classes}">0</b><span>Classes per week</span></a></div>
+    </div>
+    <div th:replace="~{fragments/leaves :: mine(${leaves}, '/faculty', ${progress})}"></div>
+</main>
+</body>
+</html>

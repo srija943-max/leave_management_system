@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Timetables')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Timetables</h1>
+        <form class="row" method="get" th:action="@{/admin/timetable}">
+            <select name="facultyId" aria-label="Faculty member" style="width:auto" onchange="this.form.submit()">
+                <option th:each="f : ${facultyList}" th:value="${f.id}" th:text="${f.name}"
+                        th:selected="${selected != null and f.id == selected.id}"></option>
+            </select>
+            <noscript><button class="btn small" type="submit">Show</button></noscript>
+        </form>
+    </div>
+
+    <div class="empty panel" th:if="${selected == null}">Add a faculty member on the Users page first.</div>
+
+    <th:block th:if="${selected != null}">
+        <div th:replace="~{fragments/timetable :: grid(${grid}, ${days}, ${periods}, ${selected.id})}"></div>
+
+        <div class="panel" style="margin-top:1.5rem">
+            <h2 style="margin-top:0" th:text="'Add a class for ' + ${selected.name}"></h2>
+            <form class="grid-form" method="post" th:action="@{/admin/timetable}">
+                <input type="hidden" name="facultyId" th:value="${selected.id}">
+                <label>Day
+                    <select name="day" required>
+                        <option th:each="d : ${days}" th:value="${d}"
+                                th:text="${#strings.capitalize(#strings.toLowerCase(d.name()))}"></option>
+                    </select>
+                </label>
+                <label>Period
+                    <select name="period" required>
+                        <option th:each="p : ${#numbers.sequence(1, periods)}" th:value="${p}" th:text="${p}"></option>
+                    </select>
+                </label>
+                <label>Subject <input name="subject" required maxlength="80"></label>
+                <label>Class / section <input name="className" required maxlength="40" placeholder="CSE-3A"></label>
+                <label>Room <input name="room" maxlength="30"></label>
+                <div><button class="btn" type="submit">Add class</button></div>
+            </form>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

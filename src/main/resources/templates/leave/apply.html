@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apply for leave')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Apply for leave</h1>
+    <p class="lede" th:if="${me.role.name() == 'FACULTY'}">
+        After you send this, you will see every class you miss on these dates and can ask a free colleague to take each one.
+    </p>
+    <p class="lede" th:if="${me.role.name() == 'STUDENT'}">
+        Your request goes to the admin office. You can cancel it while it is still pending.
+    </p>
+    <div class="panel" style="max-width:40rem">
+        <form class="stack" method="post" th:action="@{${action}}">
+            <label>Leave type
+                <select name="leaveType" required>
+                    <option th:each="t : ${leaveTypes}" th:value="${t}" th:text="${t.label}"></option>
+                </select>
+            </label>
+            <div class="row" style="align-items:end">
+                <label style="flex:1">From
+                    <input type="date" name="fromDate" id="fromDate" th:min="${today}" required>
+                </label>
+                <label style="flex:1">To
+                    <input type="date" name="toDate" id="toDate" th:min="${today}" required>
+                </label>
+            </div>
+            <p class="hint" id="dayCount" aria-live="polite"></p>
+            <label>Reason
+                <textarea name="reason" maxlength="1000" required></textarea>
+            </label>
+            <div class="row">
+                <button class="btn" type="submit">Send request</button>
+                <a th:href="@{/}">Back</a>
+            </div>
+        </form>
+    </div>
+</main>
+<script>
+    const f = document.getElementById('fromDate'), t = document.getElementById('toDate'),
+          out = document.getElementById('dayCount');
+    function update() {
+        if (f.value) t.min = f.value;
+        if (f.value && t.value) {
+            const days = (new Date(t.value) - new Date(f.value)) / 86400000 + 1;
+            out.textContent = days > 0 ? days + (days === 1 ? ' day' : ' days') : 'The end date is before the start date.';
+        } else out.textContent = '';
+    }
+    f.addEventListener('change', update); t.addEventListener('change', update);
+</script>
+</body>
+</html>

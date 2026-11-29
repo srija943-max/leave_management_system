@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1 th:text="${me.name}">Name</h1>
+    <p class="lede" th:text="|${me.email}${me.department != null ? ', ' + me.department : ''}${me.idNumber != null ? ', ' + me.idNumber : ''}|"></p>
+    <div class="panel" style="max-width:36rem">
+        <h2 style="margin-top:0">Change password</h2>
+        <form class="stack" method="post" th:action="@{/account/password}">
+            <label>Current password <input type="password" name="current" required></label>
+            <label>New password <span class="hint">At least 6 characters</span>
+                <input type="password" name="next" minlength="6" required></label>
+            <button class="btn" type="submit">Change password</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

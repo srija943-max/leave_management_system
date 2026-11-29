@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave request')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p><a th:href="@{/admin/leaves}">All leave requests</a></p>
+    <h1 th:text="${leave.applicant.name}">Name</h1>
+    <p class="lede" th:text="|${#strings.capitalize(#strings.toLowerCase(leave.applicant.role.name()))}${leave.applicant.department != null ? ', ' + leave.applicant.department : ''}${leave.applicant.idNumber != null ? ', ' + leave.applicant.idNumber : ''}|"></p>
+
+    <div class="two-col">
+        <div class="panel">
+            <dl class="facts">
+                <dt>Status</dt><dd><span th:replace="~{fragments/layout :: badge(${leave.status.name()})}"></span></dd>
+                <dt>Type</dt><dd th:text="${leave.leaveType.label}"></dd>
+                <dt>Dates</dt>
+                <dd th:text="|${#temporals.format(leave.fromDate, 'dd MMM yyyy')} to ${#temporals.format(leave.toDate, 'dd MMM yyyy')} (${leave.days} days)|"></dd>
+                <dt>Applied</dt><dd th:text="${#temporals.format(leave.appliedOn, 'dd MMM yyyy, HH:mm')}"></dd>
+                <dt>Reason</dt><dd th:text="${leave.reason}"></dd>
+                <th:block th:if="${leave.decidedOn != null}">
+                    <dt>Decided</dt><dd th:text="${#temporals.format(leave.decidedOn, 'dd MMM yyyy, HH:mm')}"></dd>
+                </th:block>
+                <th:block th:if="${leave.adminRemark != null}">
+                    <dt>Remark</dt><dd th:text="${leave.adminRemark}"></dd>
+                </th:block>
+            </dl>
+        </div>
+
+        <div class="panel" th:if="${leave.status.name() == 'PENDING'}">
+            <h2 style="margin-top:0">Decision</h2>
+            <p class="note" th:if="${!#lists.isEmpty(classes) and accepted < #lists.size(classes)}"
+               th:text="|${#lists.size(classes) - accepted} of ${#lists.size(classes)} classes still have no confirmed substitute.|"></p>
+            <form class="stack" method="post" th:action="@{|/admin/leaves/${leave.id}/decide|}">
+                <label>Remark <span class="hint">Optional. The applicant sees this.</span>
+                    <textarea name="remark" maxlength="500" style="min-height:4.5rem"></textarea>
+                </label>
+                <div class="row">
+                    <button class="btn good" type="submit" name="decision" value="approve">Approve leave</button>
+                    <button class="btn bad" type="submit" name="decision" value="reject">Reject leave</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <th:block th:if="${leave.applicant.role.name() == 'FACULTY'}">
+        <h2>Class adjustments</h2>
+        <div class="table-wrap">
+            <div class="empty" th:if="${#lists.isEmpty(classes)}">This faculty member has no classes on these dates.</div>
+            <table class="data" th:unless="${#lists.isEmpty(classes)}">
+                <thead><tr><th>Date</th><th>Period</th><th>Class</th><th>Substitute</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${classes}" th:with="a=${c.adjustment}">
+                    <td th:text="${#temporals.format(c.date, 'EEE, dd MMM')}"></td>
+                    <td th:text="${c.slot.periodNo}"></td>
+                    <td>
+                        <span th:text="${c.slot.subject}"></span>
+                        <span class="sub" th:text="${c.slot.className}"></span>
+                    </td>
+                    <td th:text="${a != null ? a.substitute.name : ''}"></td>
+                    <td>
+                        <span th:if="${a == null}" class="badge b-none">Not arranged</span>
+                        <th:block th:if="${a != null}">
+                            <span th:replace="~{fragments/layout :: badge(${a.status.name()})}"></span>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

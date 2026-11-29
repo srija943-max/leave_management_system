@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Weekly grid. facultyId is set only on the admin page, which shows Remove buttons. -->
+<div th:fragment="grid(grid, days, periods, facultyId)" class="tt-wrap">
+    <table class="tt">
+        <thead>
+        <tr>
+            <th></th>
+            <th th:each="p : ${#numbers.sequence(1, periods)}" th:text="'Period ' + ${p}"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${days}">
+            <th th:text="${#strings.capitalize(#strings.toLowerCase(d.name()))}"></th>
+            <td th:each="p : ${#numbers.sequence(1, periods)}"
+                th:with="s=${grid.get(d.name() + '-' + p)}"
+                th:classappend="${s != null} ? 'has-class'">
+                <th:block th:if="${s != null}">
+                    <strong th:text="${s.subject}"></strong>
+                    <span th:text="|${s.className}${s.room != null ? ', room ' + s.room : ''}|"></span>
+                    <form th:if="${facultyId != null}" method="post"
+                          th:action="@{|/admin/timetable/${s.id}/delete|}"
+                          onsubmit="return confirm('Remove this class from the timetable?');">
+                        <input type="hidden" name="facultyId" th:value="${facultyId}">
+                        <button class="link-btn danger" type="submit">Remove</button>
+                    </form>
+                </th:block>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

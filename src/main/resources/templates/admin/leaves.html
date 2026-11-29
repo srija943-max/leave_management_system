@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave requests')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Leave requests</h1>
+    <form class="row" method="get" th:action="@{/admin/leaves}" style="margin:1rem 0 1.25rem">
+        <select name="status" aria-label="Status" style="width:auto">
+            <option value="">All statuses</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:selected="${s == status}"
+                    th:text="${#strings.capitalize(#strings.toLowerCase(s.name()))}"></option>
+        </select>
+        <select name="role" aria-label="Applicant" style="width:auto">
+            <option value="">Students and faculty</option>
+            <option value="STUDENT" th:selected="${role != null and role.name() == 'STUDENT'}">Students</option>
+            <option value="FACULTY" th:selected="${role != null and role.name() == 'FACULTY'}">Faculty</option>
+        </select>
+        <button class="btn small" type="submit">Filter</button>
+    </form>
+    <div th:replace="~{fragments/admin-leaves :: table(${leaves}, ${progress})}"></div>
+</main>
+</body>
+</html>

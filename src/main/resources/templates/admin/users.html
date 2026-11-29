@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Users</h1>
+    <div class="panel" style="margin-top:1rem">
+        <h2 style="margin-top:0">Add a user</h2>
+        <form class="grid-form" method="post" th:action="@{/admin/users}">
+            <label>Full name <input name="name" required maxlength="100"></label>
+            <label>Email <input type="email" name="email" required maxlength="120"></label>
+            <label>Password <input type="text" name="password" required minlength="6"></label>
+            <label>Role
+                <select name="role" required>
+                    <option value="STUDENT">Student</option>
+                    <option value="FACULTY">Faculty</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+            </label>
+            <label>Department <input name="department" maxlength="80"></label>
+            <label>Roll no. / employee ID <input name="idNumber" maxlength="40"></label>
+            <div><button class="btn" type="submit">Add user</button></div>
+        </form>
+    </div>
+
+    <div th:replace="~{fragments/users :: table('Faculty', ${facultyList})}"></div>
+    <div th:replace="~{fragments/users :: table('Students', ${studentList})}"></div>
+    <div th:replace="~{fragments/users :: table('Admins', ${adminList})}"></div>
+</main>
+</body>
+</html>
